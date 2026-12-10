@@ -1,0 +1,99 @@
+<h1>Search</h1>
+@if (!term()) {
+  <p class="muted">Type in the search box above.</p>
+} @else {
+  <p class="meta" aria-live="polite">
+    @if (results.value()) {
+      {{ total() | plural: 'result' }} for “{{ term() }}”
+    }
+  </p>
+  <app-resource-state [ref]="results" />
+  @if (results.value() && total() === 0) {
+    <p class="muted">
+      Every word has to match somewhere: a title, artist, album, genre or label. Try fewer words, or
+      put a phrase in “quotes”.
+      @if (filter.filter() !== 'all') {
+        Switching to All includes every playlist.
+      }
+    </p>
+  }
+
+  @if (results.value(); as r) {
+    @if (r.mixlists.length) {
+      <section aria-labelledby="r-mixlists">
+        <h2 id="r-mixlists">{{ filter.pluralNoun() }}</h2>
+        <ul class="row-list">
+          @for (m of r.mixlists; track m.id) {
+            <li>
+              <a [routerLink]="['/mixlists', m.slug]">{{ m.title }}</a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (r.artists.length) {
+      <section aria-labelledby="r-artists">
+        <h2 id="r-artists">Artists</h2>
+        <ul class="row-list">
+          @for (a of r.artists; track a.id) {
+            <li>
+              <app-artist-avatar [name]="a.name" [src]="a.image_url" [size]="32" />
+              <a [routerLink]="['/artists', a.slug]">{{ a.name }}</a>
+              <span class="muted">{{
+                a.mixlist_count | plural: filter.noun() : filter.pluralNoun() | lowercase
+              }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (r.albums.length) {
+      <section aria-labelledby="r-albums">
+        <h2 id="r-albums">Albums</h2>
+        <ul class="row-list">
+          @for (a of r.albums; track a.id) {
+            <li>
+              <img [src]="a.cover_image_url" alt="" width="32" height="32" loading="lazy" />
+              <a [routerLink]="['/albums', a.slug]">{{ a.name }}</a>
+              <span class="muted">{{ a.artist_name }} · {{ a.release_date?.slice(0, 4) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (r.songs.length) {
+      <section aria-labelledby="r-songs">
+        <h2 id="r-songs">Songs</h2>
+        <ul class="row-list">
+          @for (s of r.songs; track s.id) {
+            <li>
+              <img [src]="s.cover_image_url" alt="" width="32" height="32" loading="lazy" />
+              <a [routerLink]="['/songs', s.slug]">{{ s.name }}</a>
+              <span class="muted">{{ s.artists }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (r.genres.length) {
+      <section aria-labelledby="r-genres">
+        <h2 id="r-genres">Genres</h2>
+        <p class="chips">
+          @for (g of r.genres; track g.slug) {
+            <a class="chip" [routerLink]="['/genres', g.slug]">{{ g.name }}</a>
+          }
+        </p>
+      </section>
+    }
+    @if (r.labels.length) {
+      <section aria-labelledby="r-labels">
+        <h2 id="r-labels">Labels</h2>
+        <p class="chips">
+          @for (l of r.labels; track l.name) {
+            <a class="chip" [routerLink]="['/labels', l.slug]">{{ l.name }}</a>
+          }
+        </p>
+      </section>
+    }
+  }
+}

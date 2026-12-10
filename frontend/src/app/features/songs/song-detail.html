@@ -1,0 +1,82 @@
+<app-resource-state [ref]="song" />
+
+@if (song.value(); as s) {
+  <article [attr.aria-busy]="song.isLoading()">
+    <header class="page-header">
+      <img class="cover" [src]="s.album.cover_image_url" alt="" width="160" height="160" />
+      <div>
+        <p class="eyebrow">Song</p>
+        <h1>
+          {{ s.name }}
+          @if (s.explicit) {
+            <app-explicit-badge />
+          }
+        </h1>
+        <p class="meta">
+          <a [routerLink]="['/artists', s.artist.slug]">{{ s.artists }}</a>
+          <span>
+            <a [routerLink]="['/albums', s.album.slug]">{{ s.album.name }}</a>
+            ({{ s.album.release_date | year }})
+          </span>
+          <span>{{ s.duration_ms | duration }}</span>
+          @if (s.spotify_uri | spotifyUrl; as url) {
+            <a [href]="url" target="_blank" rel="noopener"
+              >Play on Spotify<span class="visually-hidden"> (opens in a new tab)</span></a
+            >
+          }
+        </p>
+      </div>
+    </header>
+
+    <section aria-labelledby="on-heading">
+      <h2 id="on-heading">
+        @if (s.mixlists.length) {
+          On {{ s.mixlists.length | plural: filter.noun() : filter.pluralNoun() | lowercase }}
+        } @else {
+          {{ filter.pluralNoun() }}
+        }
+      </h2>
+      <ol class="row-list">
+        @for (m of s.mixlists; track m.id) {
+          <li>
+            <a [routerLink]="['/mixlists', m.slug]" [fragment]="anchor(s.id)">{{ m.title }}</a>
+            <span class="muted"
+              >track {{ m.position }} · added {{ m.date_added | date: 'd MMM y' }}</span
+            >
+          </li>
+        } @empty {
+          <li class="muted">
+            Not on any {{ filter.pluralNoun().toLowerCase() }} under the current filter.
+          </li>
+        }
+      </ol>
+    </section>
+
+    @if (s.audio_features; as f) {
+      <section aria-labelledby="features-heading">
+        <h2 id="features-heading">Audio features</h2>
+        <dl class="features">
+          @for (bar of bars(); track bar.label) {
+            <div>
+              <dt>{{ bar.label }}</dt>
+              <dd>
+                <span class="bar" aria-hidden="true"
+                  ><span [style.inline-size.%]="bar.value * 100"></span
+                ></span>
+                {{ bar.value * 100 | number: '1.0-0' }}%
+              </dd>
+            </div>
+          }
+          <div>
+            <dt>Tempo</dt>
+            <dd>{{ f.tempo | number: '1.0-0' }} BPM</dd>
+          </div>
+          <div>
+            <dt>Key</dt>
+            <dd>{{ keyName() }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+  </article>
+}

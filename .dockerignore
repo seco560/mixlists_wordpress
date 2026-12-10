@@ -1,0 +1,40 @@
+# The build context is the repository root. Send Docker only what the image
+# needs: smaller, faster builds, and no secrets in the image.
+
+**/.DS_Store
+**/*.log
+.git
+.env
+.env.*
+.dev-credentials
+backups
+content
+
+# WordPress core and the default plugins/themes come from the official image.
+wordpress/*
+!wordpress/wp-content
+wordpress/wp-content/*
+!wordpress/wp-content/plugins
+wordpress/wp-content/plugins/*
+!wordpress/wp-content/plugins/mixlists-core
+!wordpress/wp-content/themes
+wordpress/wp-content/themes/*
+!wordpress/wp-content/themes/mixlists
+
+# Development-only parts of the plugin.
+wordpress/wp-content/plugins/mixlists-core/vendor
+wordpress/wp-content/plugins/mixlists-core/tests
+wordpress/wp-content/plugins/mixlists-core/.phpunit*
+wordpress/wp-content/plugins/mixlists-core/composer.*
+wordpress/wp-content/plugins/mixlists-core/phpcs.xml.dist
+wordpress/wp-content/plugins/mixlists-core/phpunit.xml.dist
+
+# Rebuilt inside the image.
+wordpress/wp-content/themes/mixlists/app
+frontend/node_modules
+frontend/.angular
+frontend/dist
+
+# Database dumps
+*.sql
+*.sql.gz

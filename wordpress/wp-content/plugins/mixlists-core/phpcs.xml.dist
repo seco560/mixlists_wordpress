@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<ruleset name="Mixlists Core">
+	<description>WordPress Coding Standards for the Mixlists Core plugin.</description>
+
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/tests/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="ps"/>
+
+	<config name="testVersion" value="8.1-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+
+	<rule ref="WordPress">
+		<!-- PSR-4 file names (Plugin.php) instead of class-plugin.php: the plugin uses an autoloader. -->
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!--
+		Custom tables are the point of this plugin, so direct queries are expected.
+		Table names are interpolated from Tables:: (never user input); every user value goes through prepare().
+		Caching is handled explicitly in Support\Cache for the expensive queries.
+	-->
+	<rule ref="WordPress.DB.DirectDatabaseQuery">
+		<exclude name="WordPress.DB.DirectDatabaseQuery.DirectQuery"/>
+		<exclude name="WordPress.DB.DirectDatabaseQuery.NoCaching"/>
+		<exclude name="WordPress.DB.DirectDatabaseQuery.SchemaChange"/>
+	</rule>
+	<rule ref="WordPress.DB.PreparedSQL.InterpolatedNotPrepared">
+		<severity>0</severity>
+	</rule>
+	<rule ref="WordPress.DB.PreparedSQL.NotPrepared">
+		<severity>0</severity>
+	</rule>
+
+	<!-- The importer reads the Flutter app's SQLite file with PDO; it is not the WordPress database. -->
+	<rule ref="WordPress.DB.RestrictedClasses">
+		<exclude-pattern>/src/Cli/ImportCommand.php</exclude-pattern>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="mixlists-core"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="mixlists"/>
+				<element value="Mixlists"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

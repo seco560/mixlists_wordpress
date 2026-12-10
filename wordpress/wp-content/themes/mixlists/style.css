@@ -1,0 +1,18 @@
+/*
+Theme Name:        Mixlists
+Description:       Shell theme for The Mixlists Project: serves the Angular app built into app/, with a server-rendered fallback for crawlers and no-JS visitors. Requires the Mixlists Core plugin.
+Version:           0.1.0
+Requires at least: 6.7
+Requires PHP:      8.1
+License:           GPL-2.0-or-later
+Text Domain:       mixlists
+*/
+
+/* The app's own styles live in app/styles.css (built by Angular). These only style the no-JS fallback. */
+.mixlists-fallback {
+	max-width: 46rem;
+	margin: 2rem auto;
+	padding: 0 1rem;
+	font-family: system-ui, sans-serif;
+	line-height: 1.5;
+}

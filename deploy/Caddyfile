@@ -1,0 +1,50 @@
+# Caddy gets and renews a Let's Encrypt certificate for SITE_ADDRESS
+# automatically, redirects HTTP to HTTPS, and sets X-Forwarded-Proto, which
+# the WordPress image's wp-config.php uses to know the request was HTTPS.
+#
+# SITE_ADDRESS is a hostname (mixlists.duckdns.org). To try the server
+# before you have one, set it to http://<server IP> (plain HTTP, no certificate).
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# XML-RPC is a legacy remote-publishing API and a favourite brute-force
+	# target. Nothing here uses it (the app uses the REST API).
+	respond /xmlrpc.php 403
+
+	# Core's readme and licence only tell a scanner which version this is.
+	@core_docs path /readme.html /license.txt /wp-config-sample.php
+	respond @core_docs 404
+
+	# Uploads are media, never code: if a .php file ever lands there (a
+	# plugin bug, a bad upload filter), it must not run. The same goes for
+	# logs, dumps and dotfiles that end up in the web root by accident.
+	@not_public {
+		path /wp-content/uploads/*.php /wp-content/uploads/*.phtml /wp-content/uploads/*.phar
+		path *.log *.sql *.sql.gz /.*
+		not path /.well-known/*
+	}
+	respond @not_public 404
+
+	# Baseline security headers for every response. HSTS only counts over
+	# HTTPS, so it's harmless during a plain-HTTP trial on the server's IP.
+	# No site-wide X-Frame-Options: WordPress already sends it for wp-admin
+	# and the login page, and it would break oEmbed iframes of mixlists.
+	# `defer` applies the removals to headers coming back from WordPress too.
+	header {
+		defer
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+		-X-Powered-By
+	}
+
+	# The Angular build's .js/.css files have content hashes in their names,
+	# so a new build means new URLs: browsers can cache them forever.
+	@hashed path_regexp ^/wp-content/themes/mixlists/app/[^/]+-[A-Za-z0-9_-]{8,}\.(js|css)$
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	reverse_proxy wordpress:80
+}

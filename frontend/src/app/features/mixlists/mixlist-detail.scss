@@ -1,0 +1,96 @@
+.heading {
+  flex: 1;
+  min-inline-size: min(100%, 18rem);
+}
+
+.description {
+  font-size: 1.05rem;
+  margin: 0.4rem 0 0;
+}
+
+.adjacent {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+  padding-block: 0.5rem;
+  border-block: 1px solid var(--border);
+
+  a {
+    text-decoration: none;
+  }
+}
+
+.story .prose {
+  :first-child {
+    margin-top: 0;
+  }
+}
+
+.title-cell {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+
+.art {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--surface-3);
+}
+
+.song {
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+
+  a {
+    color: inherit;
+  }
+}
+
+@media (max-width: 40rem) {
+  .album-col {
+    display: none;
+  }
+}
+
+/* The track a link pointed at (#song-{id}), e.g. from an artist's timeline. */
+.tracks tr.highlight td {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.tracks tr.highlight td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.tape-link {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.unlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+
+  label {
+    flex-basis: 100%;
+  }
+}

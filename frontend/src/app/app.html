@@ -1,0 +1,66 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="bar container">
+    <a routerLink="/" class="brand">{{ config.siteName }}</a>
+
+    <form class="search" role="search" (ngSubmit)="search()">
+      <label for="site-search" class="visually-hidden">Search the library</label>
+      <input
+        id="site-search"
+        maxlength="100"
+        type="search"
+        name="q"
+        placeholder="Search songs, artists, albums…"
+        [(ngModel)]="query"
+      />
+    </form>
+
+    <app-theme-toggle />
+  </div>
+
+  <div class="container subbar">
+    <nav aria-label="Main">
+      <ul>
+        <li>
+          <a routerLink="/mixlists" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+            filter.pluralNoun()
+          }}</a>
+        </li>
+        <li>
+          <a routerLink="/artists" routerLinkActive="active" ariaCurrentWhenActive="page"
+            >Artists</a
+          >
+        </li>
+        <li>
+          <a routerLink="/albums" routerLinkActive="active" ariaCurrentWhenActive="page">Albums</a>
+        </li>
+        <li>
+          <a routerLink="/songs" routerLinkActive="active" ariaCurrentWhenActive="page">Songs</a>
+        </li>
+        <li>
+          <a routerLink="/genres" routerLinkActive="active" ariaCurrentWhenActive="page">Genres</a>
+        </li>
+        <li>
+          <a routerLink="/labels" routerLinkActive="active" ariaCurrentWhenActive="page">Labels</a>
+        </li>
+      </ul>
+    </nav>
+    <app-filter-toggle />
+  </div>
+</header>
+
+<main id="main" class="container" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer container">
+  <p>
+    Mixlists, stories and listening data from 2017 on. WordPress + Angular port of the Flutter app.
+  </p>
+  <nav aria-label="Site">
+    <a routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >About the project</a
+    >
+  </nav>
+</footer>

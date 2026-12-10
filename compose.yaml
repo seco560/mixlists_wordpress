@@ -1,0 +1,91 @@
+# Production stack for a single server: Caddy (HTTPS) → WordPress (Apache +
+# PHP) → MySQL. Values come from .env (copy .env.example). See DEPLOY.md.
+#
+#   deploy/update.sh        build and (re)start everything
+#   docker compose logs -f  follow the logs
+
+name: mixlists
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # TLS certificates: keep them, or Let's Encrypt rate limits bite
+      - caddy_config:/config
+    depends_on:
+      - wordpress
+
+  wordpress:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: mixlists-wordpress
+    restart: unless-stopped
+    # No published ports: only Caddy can reach it, on the internal network.
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE:-mixlists}
+      WORDPRESS_DB_USER: ${MYSQL_USER:-mixlists}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      # Fixed salts: wp-config.php is regenerated on every deploy, and random
+      # ones would log everybody out each time.
+      WORDPRESS_AUTH_KEY: ${WORDPRESS_AUTH_KEY:?Set the WordPress salts in .env}
+      WORDPRESS_SECURE_AUTH_KEY: ${WORDPRESS_SECURE_AUTH_KEY:?Run deploy/make-env.sh}
+      WORDPRESS_LOGGED_IN_KEY: ${WORDPRESS_LOGGED_IN_KEY:?Run deploy/make-env.sh}
+      WORDPRESS_NONCE_KEY: ${WORDPRESS_NONCE_KEY:?Run deploy/make-env.sh}
+      WORDPRESS_AUTH_SALT: ${WORDPRESS_AUTH_SALT:?Run deploy/make-env.sh}
+      WORDPRESS_SECURE_AUTH_SALT: ${WORDPRESS_SECURE_AUTH_SALT:?Run deploy/make-env.sh}
+      WORDPRESS_LOGGED_IN_SALT: ${WORDPRESS_LOGGED_IN_SALT:?Run deploy/make-env.sh}
+      WORDPRESS_NONCE_SALT: ${WORDPRESS_NONCE_SALT:?Run deploy/make-env.sh}
+      # DISALLOW_FILE_MODS: the code comes from the image, so plugins or
+      # themes installed through wp-admin would vanish on the next deploy.
+      # Updates happen by rebuilding the image instead (update.sh pulls the
+      # latest 7.2.x patch release).
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_HOME', '${WP_URL:?Set WP_URL in .env}' );
+        define( 'WP_SITEURL', '${WP_URL}' );
+        define( 'WP_ENVIRONMENT_TYPE', 'production' );
+        define( 'DISALLOW_FILE_MODS', true );
+    volumes:
+      - uploads:/var/www/html/wp-content/uploads # media library: the only state on disk
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    # Same charset/collation as local development. performance_schema off and
+    # a small buffer pool keep MySQL near 200 MB of RAM; the database is ~11 MB.
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_520_ci
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-size=64M
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-mixlists}
+      MYSQL_USER: ${MYSQL_USER:-mixlists}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run deploy/make-env.sh}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  db:
+  uploads:
+  caddy_data:
+  caddy_config:

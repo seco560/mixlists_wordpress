@@ -1,0 +1,33 @@
+# WordPress core is installed with `wp core download` and never committed.
+# Only our plugin and theme are tracked (wp-config.php holds DB credentials, so it stays out too).
+/wordpress/*
+!/wordpress/wp-content/
+/wordpress/wp-content/*
+!/wordpress/wp-content/plugins/
+/wordpress/wp-content/plugins/*
+!/wordpress/wp-content/plugins/mixlists-core/
+!/wordpress/wp-content/themes/
+/wordpress/wp-content/themes/*
+!/wordpress/wp-content/themes/mixlists/
+
+# Build output and dependencies
+/wordpress/wp-content/themes/mixlists/app/
+/wordpress/wp-content/plugins/mixlists-core/vendor/
+/wordpress/wp-content/plugins/mixlists-core/.phpunit.cache/
+/wordpress/wp-content/plugins/mixlists-core/.phpunit.result.cache
+
+# Local-only: credentials, secrets, logs, editor and OS files
+.dev-credentials
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+.DS_Store
+
+# Server backups (deploy/backup.sh)
+/backups/
+
+# Database dumps (they contain password hashes)
+*.sql
+*.sql.gz

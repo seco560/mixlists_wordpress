@@ -1,0 +1,150 @@
+<app-resource-state [ref]="mixlist" />
+
+@if (mixlist.value(); as m) {
+  <article [attr.aria-busy]="mixlist.isLoading()">
+    <header class="page-header">
+      <app-cover-mosaic [covers]="covers()" [size]="140" />
+      <div class="heading">
+        <p class="eyebrow">{{ m.is_mixlist ? 'Mixlist' : 'Playlist' }} #{{ m.number }}</p>
+        <h1>{{ m.title }}</h1>
+        @if (m.description) {
+          <p class="description">{{ m.description }}</p>
+        }
+        <p class="meta">
+          <span>{{ m.date_created | date: 'd MMMM y' }}</span>
+          <span>{{ m.tracks.length | plural: 'track' }}</span>
+          <span>{{ totalDuration() | duration }}</span>
+        </p>
+        @if (m.tracks.length) {
+          <p class="tape-link">
+            <a [routerLink]="[]" [queryParams]="{ tape: 1 }" queryParamsHandling="merge"
+              ><span aria-hidden="true">📼</span> Dub it to tape</a
+            >
+          </p>
+        }
+      </div>
+    </header>
+
+    @if (m.tracks.length) {
+      <app-cassette-jcard
+        [mixlist]="m"
+        [covers]="covers()"
+        [open]="tape()"
+        (closed)="closeTape()"
+      />
+    }
+
+    <nav class="adjacent" aria-label="Adjacent {{ filter.pluralNoun().toLowerCase() }}">
+      @if (m.previous; as prev) {
+        <a [routerLink]="['/mixlists', prev.slug]" rel="prev"
+          ><span aria-hidden="true">←</span> {{ prev.title }}</a
+        >
+      } @else {
+        <span></span>
+      }
+      @if (m.next; as next) {
+        <a [routerLink]="['/mixlists', next.slug]" rel="next"
+          >{{ next.title }} <span aria-hidden="true">→</span></a
+        >
+      }
+    </nav>
+
+    @if (m.story) {
+      <section class="story" aria-labelledby="story-heading">
+        <h2 id="story-heading">The story</h2>
+        <!-- WordPress-rendered post content; Angular's sanitizer still runs on [innerHTML]. -->
+        <div class="prose" appRouterLinks [innerHTML]="m.story"></div>
+      </section>
+    } @else if (m.story_locked) {
+      <section class="story" aria-labelledby="story-heading">
+        <h2 id="story-heading">The story</h2>
+        <!-- Core's own post-password form: a plain POST that sets a cookie and comes back here. -->
+        <form class="unlock" method="post" [action]="unlockUrl">
+          <label for="story-password">This story is password-protected.</label>
+          <input
+            id="story-password"
+            name="post_password"
+            type="password"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="primary">Unlock</button>
+        </form>
+      </section>
+    }
+
+    <section aria-labelledby="flow-heading">
+      <h2 id="flow-heading">Flow</h2>
+      <app-flow-chart [tracks]="m.tracks" />
+    </section>
+
+    <section aria-labelledby="tracks-heading">
+      <h2 id="tracks-heading">Tracks</h2>
+      <div class="table-scroll">
+        <table class="data-table tracks">
+          <caption class="visually-hidden">
+            Tracks on
+            {{
+              m.title
+            }}, in order
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" class="num">#</th>
+              <th scope="col">Title</th>
+              <th scope="col" class="album-col">Album</th>
+              <th scope="col" class="num">Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (track of m.tracks; track track.position) {
+              <tr
+                [id]="anchor(track.song.id)"
+                [class.highlight]="fragment() === anchor(track.song.id)"
+              >
+                <td class="num">{{ track.position }}</td>
+                <td>
+                  <div class="title-cell">
+                    <img
+                      class="art"
+                      [src]="track.album.cover_image_url"
+                      alt=""
+                      loading="lazy"
+                      width="40"
+                      height="40"
+                    />
+                    <div>
+                      <a [routerLink]="['/songs', track.song.slug]" class="song">{{
+                        track.song.name
+                      }}</a>
+                      @if (track.song.explicit) {
+                        <app-explicit-badge />
+                      }
+                      <div class="sub">
+                        <a [routerLink]="['/artists', track.song.artist_slug]">{{
+                          track.song.artists
+                        }}</a>
+                        @if (track.song.spotify_uri | spotifyUrl; as url) {
+                          ·
+                          <a [href]="url" target="_blank" rel="noopener"
+                            >Spotify<span class="visually-hidden"> (opens in a new tab)</span></a
+                          >
+                        }
+                      </div>
+                      <app-also-on [mixlists]="track.also_on" [songId]="track.song.id" />
+                    </div>
+                  </div>
+                </td>
+                <td class="album-col">
+                  <a [routerLink]="['/albums', track.album.slug]">{{ track.album.name }}</a>
+                  <span class="muted"> · {{ track.album.release_date | year }}</span>
+                </td>
+                <td class="num">{{ track.song.duration_ms | duration }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </article>
+}

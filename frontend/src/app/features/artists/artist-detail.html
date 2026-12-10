@@ -1,0 +1,123 @@
+<app-resource-state [ref]="artist" />
+
+@if (artist.value(); as a) {
+  <article [attr.aria-busy]="artist.isLoading()">
+    <header class="page-header">
+      <app-artist-avatar [name]="a.name" [src]="a.image_url" [size]="120" />
+      <div>
+        <p class="eyebrow">Artist</p>
+        <h1>{{ a.name }}</h1>
+        <p class="meta">
+          <span>{{
+            a.mixlists.length | plural: filter.noun() : filter.pluralNoun() | lowercase
+          }}</span>
+          <span>{{ a.unique_song_count | plural: 'song' }}</span>
+          <span>{{ a.appearance_count | plural: 'appearance' }}</span>
+          @if (a.spotify_uri | spotifyUrl; as url) {
+            <a [href]="url" target="_blank" rel="noopener"
+              >Spotify<span class="visually-hidden"> (opens in a new tab)</span></a
+            >
+          }
+        </p>
+        @if (a.genres.length) {
+          <p class="genres">
+            @for (genre of a.genres; track genre.slug) {
+              <a class="chip" [routerLink]="['/genres', genre.slug]">{{ genre.name }}</a>
+            }
+          </p>
+        }
+      </div>
+    </header>
+
+    @if (!a.mixlists.length) {
+      <p class="muted">
+        {{ a.name }} isn't on any {{ filter.pluralNoun().toLowerCase() }} under the current filter.
+      </p>
+    }
+
+    @if (a.timeline.points.length) {
+      <section aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading">Timeline</h2>
+        <app-artist-timeline [timeline]="a.timeline" [noun]="filter.pluralNoun().toLowerCase()" />
+      </section>
+    }
+
+    @if (a.appearance_count) {
+      <section aria-labelledby="added-heading">
+        <h2 id="added-heading">
+          Added to {{ filter.pluralNoun().toLowerCase() }}
+          {{ a.appearance_count === 1 ? 'once' : a.appearance_count + ' times' }}
+        </h2>
+        <app-added-over-time [songs]="a.songs" />
+      </section>
+    }
+
+    @if (a.albums.length) {
+      <section aria-labelledby="albums-heading">
+        <h2 id="albums-heading">Albums</h2>
+        <ul class="albums">
+          @for (album of a.albums; track album.id) {
+            <li>
+              <a [routerLink]="['/albums', album.slug]">
+                <img [src]="album.cover_image_url" alt="" loading="lazy" width="120" height="120" />
+                <span class="name">{{ album.name }}</span>
+                <span class="muted">{{ album.release_date | year }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (a.mixlists.length) {
+      <section aria-labelledby="mixlists-heading">
+        <h2 id="mixlists-heading">On these {{ filter.pluralNoun().toLowerCase() }}</h2>
+        <ol class="row-list">
+          @for (mixlist of a.mixlists; track mixlist.id) {
+            <li>
+              <a
+                [routerLink]="['/mixlists', mixlist.slug]"
+                [fragment]="anchor(mixlist.first_song.id)"
+                >{{ mixlist.title }}</a
+              >
+              <span class="muted">with “{{ mixlist.first_song.name }}”</span>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section aria-labelledby="songs-heading">
+        <h2 id="songs-heading">Songs, by when they were first added</h2>
+        <ul class="row-list">
+          @for (song of a.songs; track song.id) {
+            <li class="song">
+              <img
+                [src]="song.album.cover_image_url"
+                alt=""
+                loading="lazy"
+                width="40"
+                height="40"
+              />
+              <div>
+                <a [routerLink]="['/songs', song.slug]" class="song-name">{{ song.name }}</a>
+                <div class="muted small">
+                  first added {{ song.mixlists[0].date_added | date: 'MMM y' }} to
+                  <a
+                    [routerLink]="['/mixlists', song.mixlists[0].slug]"
+                    [fragment]="anchor(song.id)"
+                    >{{ song.mixlists[0].title }}</a
+                  >
+                </div>
+                <app-also-on
+                  [mixlists]="song.mixlists.slice(1)"
+                  label="Then on"
+                  [songId]="song.id"
+                />
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </article>
+}

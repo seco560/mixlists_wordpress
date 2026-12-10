@@ -1,0 +1,402 @@
+/* Design tokens. Dark mode uses navy surfaces, like the Flutter app. */
+:root {
+  color-scheme: light;
+  --surface-1: #fbfaf7;
+  --surface-2: #f2f0ea;
+  --surface-3: #e6e2d8;
+  --text: #1d1b18;
+  --text-muted: #5f5a51;
+  --border: #d9d4c8;
+  --accent: #b2412c;
+  --on-accent: #ffffff;
+  --link: #9a3522;
+  --focus: #2457c5;
+  --danger: #b3261e;
+  --chart-1: #d1495b;
+  --chart-2: #2f7bbf;
+  --chart-3: #6b9e3c;
+  --radius: 12px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 14px rgb(0 0 0 / 5%);
+  --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-1: #0e1626;
+  --surface-2: #152036;
+  --surface-3: #1e2b46;
+  --text: #e9edf5;
+  --text-muted: #a3adc2;
+  --border: #2a3857;
+  --accent: #f08a6c;
+  --on-accent: #1a0f0b;
+  --link: #f4a48b;
+  --focus: #8db4ff;
+  --danger: #ff8a80;
+  --chart-1: #ff7a8a;
+  --chart-2: #6cb6ff;
+  --chart-3: #a5d46a;
+  --shadow: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface-1);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  margin: 0 0 0.25rem;
+}
+h2 {
+  font-size: 1.25rem;
+  margin: 2rem 0 0.75rem;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+
+img {
+  max-inline-size: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+input[type='search'],
+input[type='text'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+}
+
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--surface-3);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.icon-button {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+}
+
+.container {
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -3rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-sm);
+
+  &:focus {
+    inset-block-start: 0.5rem;
+  }
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.eyebrow {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  text-decoration: none;
+  /* A chip wraps only when it alone is wider than the line (a very long artist name on a phone). */
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+a.chip:hover {
+  color: var(--text);
+}
+
+.badge-explicit {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 3px;
+  background: var(--text-muted);
+  color: var(--surface-1);
+  vertical-align: middle;
+  margin-inline-start: 0.25rem;
+}
+
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.page-header {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.page-header .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0.35rem 0 0;
+}
+
+.grid-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  > li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.data-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+
+  th {
+    text-align: start;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.prose {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.7;
+  max-inline-size: 42rem;
+
+  code {
+    font-size: 0.9em;
+    background: var(--surface-3);
+    padding: 0.05em 0.3em;
+    border-radius: 4px;
+  }
+
+  // Headings inside WordPress-rendered content (stories, Pages).
+  :is(h2, h3) {
+    font-family: var(--font-sans);
+    line-height: 1.3;
+    margin-block: 2rem 0.5rem;
+  }
+
+  // Editor's note paragraph ("Additional CSS class: draft-note" in the block editor).
+  .draft-note {
+    padding: 0.75rem 1rem;
+    border-inline-start: 3px solid var(--accent);
+    background: var(--surface-2);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+/*
+ * The theme's server-rendered fallback inside <app-root> (header.php): what
+ * crawlers, no-JS visitors and editor previews see, and what everyone sees
+ * until Angular boots. Readable on its own, with no layout jump on takeover.
+ */
+.mixlists-fallback {
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 3rem;
+  line-height: 1.6;
+
+  > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+  > header p,
+  nav ul {
+    margin: 0;
+  }
+  nav a + a {
+    margin-inline-start: 1rem;
+  }
+  .site-name {
+    font-weight: 700;
+  }
+  img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+}
+
+/* The page behind the open J-card dialog doesn't scroll. */
+@media screen {
+  html.jcard-open {
+    overflow: hidden;
+  }
+}
+
+/*
+ * Printing with the cassette J-card open (see cassette-jcard.ts) prints just
+ * the card: everything that neither is it, holds it, nor sits inside it is
+ * dropped from the layout, so no blank pages follow.
+ */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html.jcard-open,
+  html.jcard-open body {
+    color-scheme: light;
+    background: #fff !important;
+  }
+  html.jcard-open body *:not(:has(.jcard), .jcard, .jcard *) {
+    display: none !important;
+  }
+  html.jcard-open body *:has(.jcard) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+}
