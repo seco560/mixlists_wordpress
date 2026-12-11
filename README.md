@@ -1,6 +1,6 @@
 # The Mixlists Project — WordPress + Angular
 
-A port of the Flutter app (`../mixlists_flutter`) to a **WordPress backend** (custom plugin + theme, MySQL) and an **Angular frontend**. It covers browsing mixlists, artists, albums, songs, genres and labels, the mixlist/playlist filter, search, and "mark mixlists", plus an About page edited in wp-admin. It also adds something the Flutter app never had: **an editorial layer**, where each mixlist's write-up is a WordPress post edited in the block editor.
+A port of the Flutter app to a **WordPress backend** (custom plugin + theme, MySQL) and an **Angular frontend**. It covers browsing mixlists, artists, albums, songs, genres and labels, the mixlist/playlist filter, search, and "mark mixlists", plus an About page edited in wp-admin. It also adds something the Flutter app never had: **an editorial layer**, where each mixlist's write-up is a WordPress post edited in the block editor.
 
 See [NOTES.md](NOTES.md) for the reasoning behind the design.
 To put it on a server, see [DEPLOY.md](DEPLOY.md).
