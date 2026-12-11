@@ -27,7 +27,7 @@ Files:
 | [deploy/import-db.sh](deploy/import-db.sh) | loads your local database and rewrites its URLs |
 | [deploy/backup.sh](deploy/backup.sh) | dumps the database and media library to `backups/` |
 
-> **Tested locally** with OrbStack (Docker 29.8, Compose v5.5, arm64): the build, the private start, the database import, going live behind Caddy, the page/API/redirect checks, a code change redeployed with `update.sh`, and a backup. **Not yet tested:** a real server, Let's Encrypt certificates (they need a public hostname), and logging in through the containerised stack.
+> **Tested** locally with OrbStack (arm64), and live on a 1 GB Hetzner server (x86, Ubuntu 26.04, 3 GB of swap): the build, the private start, the database import, the Let's Encrypt certificate, logging in, a backup and a re-deploy.
 
 ## Try it locally first (optional)
 
@@ -173,15 +173,43 @@ Open `https://mixlists.duckdns.org`. The first visit can take a few seconds whil
 - `/wp-admin` lets you log in with the new password, and "Mark mixlists" works in the app.
 - `https://mixlists.duckdns.org/xmlrpc.php` returns 403.
 
-## Updating
+## Updating (re-deploying)
 
-After changing code on your Mac, run the `git ls-files … | rsync …` command from step 4 again (or `git pull` on the server). Then, on the server:
+For code changes: the plugin, the theme, the Angular app or the server setup. You only need your Mac and the SSH key that's on the server; the build happens on the server. The whole thing takes about 30 seconds, and the site is down for about 15 of them while the containers are recreated.
 
-```bash
-cd ~/mixlists && deploy/update.sh
-```
+Run the commands below on your Mac, in `mixlists_wordpress/`. Replace `ubuntu@<server IP>` with your own server's user and address (the user is `root` on some providers).
 
-The script also pulls newer base images, so running it now and then (even with no code changes) is how WordPress, PHP and MySQL get their security patches.
+1. **Check what you're about to deploy.** Step 4 copies your working folder, so uncommitted changes go out too.
+   ```bash
+   git status
+   ```
+2. **Run the tests.**
+   ```bash
+   (cd frontend && npx ng test --watch=false)
+   ```
+3. **Back up the live database.** Optional, but worth it if you changed any PHP.
+   ```bash
+   ssh ubuntu@<server IP> 'cd ~/mixlists && deploy/backup.sh'
+   ```
+4. **Copy the code.** Only changed files are sent.
+   ```bash
+   git ls-files --cached --others --exclude-standard -z | rsync -az --from0 --files-from=- ./ ubuntu@<server IP>:mixlists/
+   ```
+5. **Build and restart.**
+   ```bash
+   ssh ubuntu@<server IP> 'cd ~/mixlists && deploy/update.sh'
+   ```
+6. **Check the site** with a hard refresh (Cmd+Shift+R). If something is wrong, read the logs:
+   ```bash
+   ssh ubuntu@<server IP> 'cd ~/mixlists && docker compose logs --tail 50'
+   ```
+
+Good to know:
+
+- **Content isn't part of a deploy.** Edit pages, write-ups and the tagline in the live site's wp-admin. Don't run `import-db.sh` again: it replaces the live database, including the admin password.
+- **Deleted files.** Commit the deletion before step 4, or `rsync` complains about the missing file. It also doesn't delete anything on the server, so remove the file there by hand.
+- **Undoing a deploy.** With your work committed, run `git checkout <older commit>`, repeat steps 4 and 5, then `git switch main`. This brings back the code, not the database; for that, use a backup.
+- **Security updates.** `update.sh` also pulls newer base images, so running step 5 now and then, even with no code changes, is how WordPress, PHP and MySQL get their patches.
 
 ## Backups
 
@@ -225,7 +253,7 @@ Never run `docker compose down -v`: `-v` deletes the volumes, which means the da
 
 ---
 
-## Why it's built this way (talking points)
+## Why it's built this way
 
 - **An immutable image.** The image contains WordPress core, our plugin, our theme and the compiled Angular app, all at known versions. Deploying means building a new image and replacing the container, never editing files on the server. That's why `DISALLOW_FILE_MODS` is on: a plugin installed through wp-admin would live only in the container and vanish on the next deploy. It's the containerised-WordPress convention (also used by setups like Roots' Bedrock), and it makes a deploy repeatable and reversible.
 - **State is only in volumes:** the database, `wp-content/uploads` and Caddy's certificates. Everything else can be rebuilt from git. Scaling to several servers would mean moving those out: a managed database, uploads on object storage (S3 plus an offload plugin), and Redis for the object cache. That's what a Kubernetes setup for WordPress adds.

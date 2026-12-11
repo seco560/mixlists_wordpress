@@ -1,6 +1,6 @@
 # Notes: why it's built this way
 
-Short explanations of each design decision, ready to talk through in an interview. Links are relative to `mixlists_wordpress/`.
+Short explanations of each design decision. Links are relative to `mixlists_wordpress/`.
 
 ## 1. How WordPress fits together (as used here)
 
@@ -72,7 +72,7 @@ Hooks used, and why:
 - **Let the database hand out numbers:** a new mixlist's `sequence` used to be `SELECT MAX(sequence) + 1` in PHP, then an INSERT. That's a race (read-then-write). A test that created 6 mixlists in parallel left 4 of them with no row: the UNIQUE key rejected the duplicate numbers, and those posts silently disappeared from the site. Even a single `INSERT … SELECT MAX()+1` statement failed the same test. Now `sequence` is `AUTO_INCREMENT` (InnoDB allows that on a non-PK column as long as it's the first column of an index, which the UNIQUE key is), and 8 parallel creates get 8 distinct numbers. Deleted numbers aren't reused, which is fine because the public "#N" is a position computed per filter, not the raw sequence.
 - **Schema migrations: `dbDelta()` plus a version option, and its limits.** `dbDelta()` adds tables, columns and indexes, but it compares only column types and defaults, not extras like `AUTO_INCREMENT`, and it never drops anything. So `Installer::migrate()` does the explicit `ALTER`, guarded by a check of `information_schema` so it's safe to run twice. `DB_VERSION` going from 1 to 2 makes `maybe_upgrade()` run it on the next request, because activation hooks don't fire on plugin updates. A gotcha found while testing it: `$wpdb->get_var()` returns `null` for an empty string, so an empty `EXTRA` looked the same as a missing column. It uses `get_row()` instead.
 
-## 4. Security checklist (the questions interviewers ask)
+## 4. Security checklist
 
 - **SQL:** every user value goes through `$wpdb->prepare()`. Table names come from `Tables::`, never from input, and the filter is a closed PHP enum. LIKE patterns use `$wpdb->esc_like()`.
 - **REST:** every route has a `permission_callback` (no route ever omits it). Args are declared with `type`, `enum`, `minimum` and `maxLength`, so core validates and sanitizes before the callback runs; for example, `?filter=bogus` returns a 400. The write route requires the `edit_others_posts` capability.

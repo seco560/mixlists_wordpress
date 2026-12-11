@@ -17,6 +17,7 @@ import { MixlistRecord } from './mixlist-record';
     <section class="hero">
       <div class="intro">
         <p class="eyebrow">The Mixlists Project</p>
+        <h1>Playlists constructed like Mixtapes</h1>
         <p class="lede">
           {{ mixlistCount() ?? '…' }} {{ filter.pluralNoun().toLowerCase() }} made since
           {{ sinceYear() ?? '…' }}, the stories behind them, and every song, artist and album that
