@@ -131,7 +131,8 @@ class MixlistRepository extends Repository {
 				s.duration_ms, s.explicit, s.popularity, s.artist_id, ar.name AS artist_name,
 				al.id AS album_id, al.name AS album_name, al.cover_image_url, al.release_date,
 				af.danceability, af.energy, af.valence, af.tempo, af.acousticness,
-				af.instrumentalness, af.speechiness, af.liveness, af.loudness
+				af.instrumentalness, af.speechiness, af.liveness, af.loudness,
+				af.musical_key, af.mode, af.time_signature
 			FROM {$this->t['mixlist_songs']} ms
 			JOIN {$this->t['songs']} s ON s.id = ms.song_id
 			LEFT JOIN {$this->t['artists']} ar ON ar.id = s.artist_id
@@ -163,6 +164,9 @@ class MixlistRepository extends Repository {
 				$has_features = null !== $row['energy'];
 				foreach ( $features as $feature ) {
 					$audio[ $feature ] = self::float_or_null( $row[ $feature ] );
+				}
+				foreach ( array( 'musical_key', 'mode', 'time_signature' ) as $feature ) {
+					$audio[ $feature ] = self::int_or_null( $row[ $feature ] );
 				}
 				return array(
 					'position'       => (int) $row['position'],

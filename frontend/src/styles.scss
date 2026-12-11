@@ -12,9 +12,6 @@
   --link: #9a3522;
   --focus: #2457c5;
   --danger: #b3261e;
-  --chart-1: #d1495b;
-  --chart-2: #2f7bbf;
-  --chart-3: #6b9e3c;
   --radius: 12px;
   --radius-sm: 6px;
   --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 14px rgb(0 0 0 / 5%);
@@ -35,9 +32,6 @@
   --link: #f4a48b;
   --focus: #8db4ff;
   --danger: #ff8a80;
-  --chart-1: #ff7a8a;
-  --chart-2: #6cb6ff;
-  --chart-3: #a5d46a;
   --shadow: none;
 }
 
@@ -139,6 +133,41 @@ button.primary {
   border-radius: 50%;
   display: inline-grid;
   place-items: center;
+}
+
+/* Segmented control built on native radios: the filter toggle and the chart's sort. */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  margin: 0;
+  background: var(--surface-2);
+
+  label {
+    position: relative;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  label.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  label:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 }
 
 .container {

@@ -23,40 +23,6 @@ import { MixlistFilter } from '../core/models';
       }
     </fieldset>
   `,
-  styles: `
-    .segmented {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px;
-      margin: 0;
-      background: var(--surface-2);
-    }
-    label {
-      position: relative;
-      padding: 0.3rem 0.8rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-    label.active {
-      background: var(--accent);
-      color: var(--on-accent);
-    }
-    input {
-      position: absolute;
-      opacity: 0;
-      inset: 0;
-      margin: 0;
-      cursor: pointer;
-    }
-    label:has(input:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-  `,
 })
 export class FilterToggle {
   protected readonly store = inject(FilterStore);

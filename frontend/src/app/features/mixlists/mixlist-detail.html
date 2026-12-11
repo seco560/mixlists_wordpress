@@ -73,10 +73,15 @@
       </section>
     }
 
-    <section aria-labelledby="flow-heading">
-      <h2 id="flow-heading">Flow</h2>
-      <app-flow-chart [tracks]="m.tracks" />
-    </section>
+    @if (m.tracks.length) {
+      <section aria-labelledby="features-heading">
+        <h2 id="features-heading">Audio features</h2>
+        <app-audio-feature-chart
+          [tracks]="m.tracks"
+          [noun]="m.is_mixlist ? 'Mixlist' : 'Playlist'"
+        />
+      </section>
+    }
 
     <section aria-labelledby="tracks-heading">
       <h2 id="tracks-heading">Tracks</h2>

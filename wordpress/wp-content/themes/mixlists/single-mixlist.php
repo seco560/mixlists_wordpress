@@ -2,7 +2,7 @@
 /**
  * One mixlist (/mixlists/{slug}), picked by the template hierarchy
  * (single-{post_type}.php). The server-rendered fallback: title, description
- * and story, which Angular replaces with the full page (tracks, flow chart).
+ * and story, which Angular replaces with the full page (tracks, audio features chart).
  *
  * @package Mixlists
  */

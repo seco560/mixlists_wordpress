@@ -17,7 +17,6 @@ import { MixlistRecord } from './mixlist-record';
     <section class="hero">
       <div class="intro">
         <p class="eyebrow">The Mixlists Project</p>
-        <h1>Sequenced playlists, not meant to be shuffled.</h1>
         <p class="lede">
           {{ mixlistCount() ?? '…' }} {{ filter.pluralNoun().toLowerCase() }} made since
           {{ sinceYear() ?? '…' }}, the stories behind them, and every song, artist and album that
@@ -41,11 +40,7 @@ import { MixlistRecord } from './mixlist-record';
     </section>
 
     <section aria-labelledby="stories-heading">
-      <h2 id="stories-heading">With a story</h2>
-      <p class="muted">
-        The write-ups are WordPress posts, edited in the block editor. That's the editorial layer
-        the Flutter app never had.
-      </p>
+      <h2 id="stories-heading">Mixlists with Write-Ups</h2>
       <app-resource-state [ref]="mixlists" />
       <ul class="grid-list">
         @for (mixlist of withStories(); track mixlist.id) {

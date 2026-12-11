@@ -19,10 +19,10 @@ import { pageTitle } from '../../core/page-title';
 import { songAnchor } from '../../core/slug';
 import { AlsoOn } from '../../shared/also-on';
 import { CoverMosaic } from '../../shared/cover-mosaic';
-import { FlowChart } from '../../shared/flow-chart';
 import { ResourceState } from '../../shared/resource-state';
 import { RouterLinks } from '../../shared/router-links';
 import { ExplicitBadge } from '../../shared/explicit-badge';
+import { AudioFeatureChart } from './audio-feature-chart';
 import { CassetteJCard } from './cassette-jcard';
 
 @Component({
@@ -35,7 +35,7 @@ import { CassetteJCard } from './cassette-jcard';
     YearPipe,
     AlsoOn,
     CoverMosaic,
-    FlowChart,
+    AudioFeatureChart,
     ResourceState,
     RouterLinks,
     ExplicitBadge,

@@ -54,6 +54,11 @@ export interface AudioFeatures {
   speechiness: number | null;
   liveness: number | null;
   loudness: number | null;
+  /** Pitch class, 0 = C … 11 = B; -1 when Spotify couldn't detect one. */
+  musical_key: number | null;
+  /** 1 = major, 0 = minor. */
+  mode: number | null;
+  time_signature: number | null;
 }
 
 export interface Track {
@@ -210,13 +215,7 @@ export interface SongDetail {
   popularity: number | null;
   artist: { id: number; name: string; slug: string; image_url: string | null };
   album: AlbumRef & { release_date: string | null; record_label: string | null };
-  audio_features:
-    | (AudioFeatures & {
-        musical_key: number | null;
-        mode: number | null;
-        time_signature: number | null;
-      })
-    | null;
+  audio_features: AudioFeatures | null;
   mixlists: (Appearance & { position: number })[];
 }
 
